@@ -1,0 +1,343 @@
+{% extends "base.html" %}
+
+{% block title %}CyberShield AI | Dashboard{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+{% endblock %}
+
+{% block content %}
+
+{% set active = 'dashboard' %}
+
+<div class="dashboard-container">
+
+    <!-- ================= Sidebar ================= -->
+
+    {% include "_sidebar.html" %}
+
+    <!-- ================= Main ================= -->
+
+    <main class="main-content">
+
+        <!-- Topbar -->
+
+        <div class="topbar">
+
+            <div>
+
+                <h1>Security Operations Center</h1>
+
+                <p>Real-Time Threat Monitoring Dashboard</p>
+
+            </div>
+
+            <div class="top-right">
+
+                <div class="welcome">
+
+                    <i class="fa-solid fa-user"></i>
+
+                    Welcome, {{ session['user'] }}
+
+                </div>
+
+                <a href="{{ url_for('logout') }}" class="logout-btn">
+
+                    <i class="fa-solid fa-right-from-bracket"></i>
+
+                    Logout
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-stack">
+                    {% for category, message in messages %}
+                        <div class="flash-msg flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- KPI Cards -->
+
+        <section class="kpi-grid">
+
+            <div class="kpi-card">
+
+                <div class="kpi-icon blue">
+
+                    <i class="fa-solid fa-database"></i>
+
+                </div>
+
+                <div>
+
+                    <h4>Total Records</h4>
+
+                    <h2>{{ dashboard.total_records }}</h2>
+
+                </div>
+
+            </div>
+
+            <div class="kpi-card">
+
+                <div class="kpi-icon red">
+
+                    <i class="fa-solid fa-bug"></i>
+
+                </div>
+
+                <div>
+
+                    <h4>Attack Records</h4>
+
+                    <h2>{{ dashboard.attack_records }}</h2>
+
+                </div>
+
+            </div>
+
+            <div class="kpi-card">
+
+                <div class="kpi-icon green">
+
+                    <i class="fa-solid fa-shield"></i>
+
+                </div>
+
+                <div>
+
+                    <h4>Safe Records</h4>
+
+                    <h2>{{ dashboard.safe_records }}</h2>
+
+                </div>
+
+            </div>
+
+            <div class="kpi-card">
+
+                <div class="kpi-icon orange">
+
+                    <i class="fa-solid fa-bullseye"></i>
+
+                </div>
+
+                <div>
+
+                    <h4>Model Accuracy</h4>
+
+                    <h2>{{ dashboard.accuracy }}%</h2>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Status Cards -->
+
+        <section class="status-grid">
+
+            <div class="status-card">
+
+                <h4>Threat Level</h4>
+
+                <span class="status danger">
+
+                    {{ dashboard.threat_level }}
+
+                </span>
+
+            </div>
+
+            <div class="status-card">
+
+                <h4>Last Upload</h4>
+
+                <p>{{ dashboard.last_upload }}</p>
+
+            </div>
+
+            <div class="status-card">
+
+                <h4>Prediction Status</h4>
+
+                <span class="status waiting">
+
+                    {{ dashboard.status }}
+
+                </span>
+
+            </div>
+
+        </section>
+
+        <!-- Scan Options -->
+
+        <section class="scan-options">
+
+            <a href="{{ url_for('scan_demo') }}" class="scan-btn scan-btn-demo">
+                <i class="fa-solid fa-play"></i>
+                <div>
+                    <strong>Scan Demo Network</strong>
+                    <span>Run instantly on a built-in sample -- no upload needed</span>
+                </div>
+            </a>
+
+            <form
+                action="{{ url_for('upload_dataset') }}"
+                method="POST"
+                enctype="multipart/form-data"
+                class="upload-form"
+                id="uploadForm"
+            >
+                <input
+                    type="file"
+                    name="dataset"
+                    id="uploadFileInput"
+                    accept=".csv"
+                    required
+                    onchange="document.getElementById('uploadForm').submit()"
+                >
+
+                <button type="button" class="scan-btn scan-btn-upload" onclick="document.getElementById('uploadFileInput').click()">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <div>
+                        <strong>Upload Network Data</strong>
+                        <span>Analyze a CSV dataset from your machines</span>
+                    </div>
+                </button>
+            </form>
+
+        </section>
+
+        <!-- Monitored Systems -->
+
+        <section class="systems-card">
+
+            <div class="systems-header">
+                <h3>Monitored Systems</h3>
+                {% if source %}
+                    <span class="systems-source">Source: {{ source }}</span>
+                {% endif %}
+            </div>
+
+            {% if systems %}
+                <div class="systems-grid">
+                    {% for s in systems %}
+                        <div class="system-pill {{ 'threat' if s.status == 'Threat' else ('review' if s.status == 'Needs Review' else 'safe') }}"
+                             onclick='openSystemModal({{ s | tojson }})'>
+                            <span class="dot"></span>
+                            <span class="pc-name">{{ s.name }}</span>
+                            <span class="pc-status">{{ s.attack if s.status == 'Threat' else s.status }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty-state">No systems scanned yet. Run "Scan Demo Network" or upload a dataset to populate this view.</p>
+            {% endif %}
+
+        </section>
+
+        <!-- Charts -->
+
+        <section class="chart-grid">
+
+            <div class="chart-card">
+
+                <h3>Attack Distribution</h3>
+
+                <canvas id="attackChart"></canvas>
+
+            </div>
+
+            <div class="chart-card">
+
+                <h3>Prediction Summary</h3>
+
+                <canvas id="summaryChart"></canvas>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- ================= System Detail Modal ================= -->
+
+<div class="modal-overlay" id="systemModal" onclick="if(event.target===this) closeSystemModal()">
+    <div class="modal-box">
+
+        <button class="modal-close" onclick="closeSystemModal()">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="modal-head">
+            <h2 id="modalSystemName">--</h2>
+            <span class="status" id="modalStatusBadge">--</span>
+        </div>
+
+        <div class="modal-grid">
+            <div>
+                <span class="modal-label">Attack Type</span>
+                <p id="modalAttack">--</p>
+            </div>
+            <div>
+                <span class="modal-label">Confidence Score</span>
+                <p id="modalConfidence">--</p>
+            </div>
+        </div>
+
+        <div class="modal-section">
+            <span class="modal-label">What This Means</span>
+            <p id="modalExplanation">--</p>
+        </div>
+
+        <div class="modal-section">
+            <span class="modal-label">Likely Reason</span>
+            <p id="modalReason">--</p>
+        </div>
+
+        <div class="modal-section">
+            <span class="modal-label">Recommended Precautions</span>
+            <ul id="modalPrecautions"></ul>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+
+const dashboardData = {
+
+    total: {{ dashboard.total_records }},
+
+    attack: {{ dashboard.attack_records }},
+
+    safe: {{ dashboard.safe_records }}
+
+};
+
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}CyberShield AI | Knowledge Base{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+{% endblock %}
+
+{% block content %}
+
+{% set active = 'knowledge_base' %}
+
+<div class="dashboard-container">
+
+    {% include "_sidebar.html" %}
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <h1>Attack Knowledge Base</h1>
+                <p>Every category the model can detect, in plain language</p>
+            </div>
+        </div>
+
+        <section class="kb-grid">
+
+            {% for name, info in attacks.items() %}
+                <div class="kb-card {{ 'kb-normal' if name == 'Normal' else 'kb-threat' }}">
+
+                    <div class="kb-card-head">
+                        <span class="kb-icon">
+                            <i class="fa-solid {{ 'fa-check' if name == 'Normal' else 'fa-triangle-exclamation' }}"></i>
+                        </span>
+                        <h3>{{ name }}</h3>
+                    </div>
+
+                    <p class="kb-explanation">{{ info.explanation }}</p>
+
+                    <div class="kb-section">
+                        <span class="modal-label">Likely Reason</span>
+                        <p>{{ info.reason }}</p>
+                    </div>
+
+                    <div class="kb-section">
+                        <span class="modal-label">Precautions</span>
+                        <ul>
+                            {% for p in info.precautions %}
+                                <li>{{ p }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                </div>
+            {% endfor %}
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}

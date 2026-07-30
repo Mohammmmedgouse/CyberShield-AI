@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}CyberShield AI | Manual Check{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+{% endblock %}
+
+{% block content %}
+
+{% set active = 'manual_check' %}
+
+<div class="dashboard-container">
+
+    {% include "_sidebar.html" %}
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <h1>Manual Threat Check</h1>
+                <p>Type in traffic values and get an instant classification -- no CSV required</p>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-stack">
+                    {% for category, message in messages %}
+                        <div class="flash-msg flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="manual-layout">
+
+            <form method="POST" class="manual-form">
+
+                <div class="manual-section-title">Connection Info</div>
+
+                <div class="manual-grid">
+
+                    <div class="manual-field">
+                        <label>Protocol</label>
+                        <select name="proto">
+                            {% for p in proto_options %}
+                                <option value="{{ p }}" {{ 'selected' if p == 'tcp' else '' }}>{{ p }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="manual-field">
+                        <label>Service</label>
+                        <select name="service">
+                            {% for s in service_options %}
+                                <option value="{{ s }}">{{ s }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="manual-field">
+                        <label>State</label>
+                        <select name="state">
+                            {% for s in state_options %}
+                                <option value="{{ s }}" {{ 'selected' if s == 'FIN' else '' }}>{{ s }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="manual-section-title">Traffic Values</div>
+
+                <div class="manual-grid">
+                    {% for field, label in fields %}
+                        <div class="manual-field">
+                            <label>{{ label }}</label>
+                            <input type="number" step="any" name="{{ field }}" placeholder="{{ defaults[field] }}">
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <p class="manual-hint">Leave any field blank to use a typical default value. Every other model feature (41 total) is auto-filled from dataset medians.</p>
+
+                <button type="submit" class="scan-btn scan-btn-demo" style="width:100%; justify-content:center; margin-top:10px;">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <div><strong>Run Check</strong></div>
+                </button>
+
+            </form>
+
+            <div class="manual-result">
+
+                {% if result %}
+
+                    <div class="manual-result-card">
+
+                        <div class="modal-head">
+                            <h2>Result</h2>
+                            <span class="status {{ 'danger' if result.status == 'Threat' else ('review' if result.status == 'Needs Review' else 'waiting') }}">
+                                {{ result.status }}
+                            </span>
+                        </div>
+
+                        <div class="modal-grid">
+                            <div>
+                                <span class="modal-label">Attack Type</span>
+                                <p>{{ result.attack }}</p>
+                            </div>
+                            <div>
+                                <span class="modal-label">Confidence Score</span>
+                                <p>{{ result.confidence }}%</p>
+                            </div>
+                        </div>
+
+                        <div class="modal-section">
+                            <span class="modal-label">What This Means</span>
+                            <p>{{ result.info.explanation }}</p>
+                        </div>
+
+                        <div class="modal-section">
+                            <span class="modal-label">Likely Reason</span>
+                            <p>{{ result.info.reason }}</p>
+                        </div>
+
+                        <div class="modal-section">
+                            <span class="modal-label">Recommended Precautions</span>
+                            <ul>
+                                {% for p in result.info.precautions %}
+                                    <li>{{ p }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+
+                    </div>
+
+                {% else %}
+                    <p class="empty-state">Fill in the form and run a check to see the model's prediction here.</p>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+{% endblock %}

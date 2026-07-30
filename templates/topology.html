@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}CyberShield AI | Network Map{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+{% endblock %}
+
+{% block content %}
+
+{% set active = 'topology' %}
+
+<div class="dashboard-container">
+
+    {% include "_sidebar.html" %}
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <h1>Live Network Map</h1>
+                <p>Real-time visual layout of every monitored system</p>
+            </div>
+            <div class="top-right">
+                {% if source %}
+                    <span class="systems-source">Source: {{ source }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <section class="topology-card">
+
+            {% if systems %}
+                <svg id="topologySvg" viewBox="0 0 900 600" preserveAspectRatio="xMidYMid meet"></svg>
+            {% else %}
+                <p class="empty-state">No systems scanned yet. Run "Scan Demo Network" or upload a dataset from the Dashboard first.</p>
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- reuse the same system detail modal markup as the dashboard -->
+<div class="modal-overlay" id="systemModal" onclick="if(event.target===this) closeSystemModal()">
+    <div class="modal-box">
+
+        <button class="modal-close" onclick="closeSystemModal()">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="modal-head">
+            <h2 id="modalSystemName">--</h2>
+            <span class="status" id="modalStatusBadge">--</span>
+        </div>
+
+        <div class="modal-grid">
+            <div>
+                <span class="modal-label">Attack Type</span>
+                <p id="modalAttack">--</p>
+            </div>
+            <div>
+                <span class="modal-label">Confidence Score</span>
+                <p id="modalConfidence">--</p>
+            </div>
+        </div>
+
+        <div class="modal-section">
+            <span class="modal-label">What This Means</span>
+            <p id="modalExplanation">--</p>
+        </div>
+
+        <div class="modal-section">
+            <span class="modal-label">Likely Reason</span>
+            <p id="modalReason">--</p>
+        </div>
+
+        <div class="modal-section">
+            <span class="modal-label">Recommended Precautions</span>
+            <ul id="modalPrecautions"></ul>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+    const topologySystems = {{ systems | tojson }};
+</script>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/topology.js') }}"></script>
+
+{% endblock %}

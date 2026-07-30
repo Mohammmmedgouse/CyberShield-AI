@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}CyberShield AI | Alerts{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+{% endblock %}
+
+{% block content %}
+
+{% set active = 'alerts' %}
+
+<div class="dashboard-container">
+
+    {% include "_sidebar.html" %}
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <h1>Threat Alerts</h1>
+                <p>Every detected threat across all scans, most recent first</p>
+            </div>
+            <div class="top-right">
+                <span class="alert-count">
+                    <i class="fa-solid fa-bolt"></i>
+                    {{ alerts|length }} Active
+                </span>
+            </div>
+        </div>
+
+        <section class="alerts-filter-bar">
+            <input type="text" id="alertsSearch" placeholder="Search system, source, attack type...">
+        </section>
+
+        <section class="alerts-feed" id="alertsFeed">
+
+            {% if alerts %}
+                {% for a in alerts %}
+                    <div class="alert-row" data-search="{{ (a.system_name ~ ' ' ~ a.source ~ ' ' ~ a.prediction) | lower }}">
+
+                        <span class="alert-dot"></span>
+
+                        <div class="alert-main">
+                            <div class="alert-top">
+                                <strong>{{ a.system_name }}</strong>
+                                <span class="alert-type">{{ a.prediction }}</span>
+                            </div>
+                            <div class="alert-meta">
+                                <span><i class="fa-solid fa-clock"></i> {{ a.date }}</span>
+                                <span><i class="fa-solid fa-database"></i> {{ a.source }}</span>
+                                <span><i class="fa-solid fa-bullseye"></i> {{ "%.2f"|format(a.confidence) }}% confidence</span>
+                            </div>
+                        </div>
+
+                        <span class="status danger">Threat</span>
+
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="empty-state">No threats recorded yet. Run a scan from the Dashboard to populate this feed.</p>
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+    const alertsSearchInput = document.getElementById("alertsSearch");
+    const alertRows = document.querySelectorAll("#alertsFeed .alert-row[data-search]");
+
+    if (alertsSearchInput) {
+        alertsSearchInput.addEventListener("input", () => {
+            const term = alertsSearchInput.value.toLowerCase().trim();
+            alertRows.forEach(row => {
+                row.style.display = (!term || row.dataset.search.includes(term)) ? "" : "none";
+            });
+        });
+    }
+</script>
+
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}CyberShield AI | Analytics{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+{% endblock %}
+
+{% block content %}
+
+{% set active = 'analytics' %}
+
+<div class="dashboard-container">
+
+    {% include "_sidebar.html" %}
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <h1>Analytics &amp; Insights</h1>
+                <p>Aggregated view across every scan ever run</p>
+            </div>
+        </div>
+
+        <section class="kpi-grid">
+
+            <div class="kpi-card">
+                <div class="kpi-icon blue"><i class="fa-solid fa-database"></i></div>
+                <div><h4>Total Scanned</h4><h2>{{ stats.total }}</h2></div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon red"><i class="fa-solid fa-bug"></i></div>
+                <div><h4>Total Threats</h4><h2>{{ stats.threats }}</h2></div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon green"><i class="fa-solid fa-shield"></i></div>
+                <div><h4>Total Safe</h4><h2>{{ stats.safe }}</h2></div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon orange"><i class="fa-solid fa-bullseye"></i></div>
+                <div><h4>Avg Confidence</h4><h2>{{ stats.avg_confidence }}%</h2></div>
+            </div>
+
+        </section>
+
+        <section class="chart-grid">
+
+            <div class="chart-card">
+                <h3>Attack Category Breakdown</h3>
+                <canvas id="categoryChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h3>Safe vs Threat Over Time</h3>
+                <canvas id="trendChart"></canvas>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+    const categoryLabels = {{ stats.by_category | map(attribute='prediction') | list | tojson }};
+    const categoryCounts = {{ stats.by_category | map(attribute='c') | list | tojson }};
+
+    const trendDays = {{ stats.by_day | map(attribute='day') | list | tojson }};
+    const trendThreats = {{ stats.by_day | map(attribute='threats') | list | tojson }};
+    const trendSafe = {{ stats.by_day | map(attribute='safe') | list | tojson }};
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+
+{% endblock %}

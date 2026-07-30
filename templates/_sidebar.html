@@ -1,0 +1,76 @@
+<aside class="sidebar">
+
+    <div>
+
+        <div class="logo-section">
+            <div class="logo-icon"><i class="fa-solid fa-shield-halved"></i></div>
+            <div>
+                <h2>CyberShield AI</h2>
+                <p>Threat Detection System</p>
+            </div>
+        </div>
+
+        <ul class="menu">
+
+            <li class="{{ 'active' if active == 'dashboard' else '' }}"
+                onclick="window.location.href='{{ url_for('dashboard') }}'">
+                <i class="fa-solid fa-chart-line"></i>
+                Dashboard
+            </li>
+
+            <li class="{{ 'active' if active == 'topology' else '' }}"
+                onclick="window.location.href='{{ url_for('topology') }}'">
+                <i class="fa-solid fa-diagram-project"></i>
+                Network Map
+            </li>
+
+            <li class="{{ 'active' if active == 'manual_check' else '' }}"
+                onclick="window.location.href='{{ url_for('manual_check') }}'">
+                <i class="fa-solid fa-flask"></i>
+                Manual Check
+            </li>
+
+            <li class="{{ 'active' if active == 'alerts' else '' }}"
+                onclick="window.location.href='{{ url_for('alerts') }}'">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                Alerts
+            </li>
+
+            <li class="{{ 'active' if active == 'analytics' else '' }}"
+                onclick="window.location.href='{{ url_for('analytics') }}'">
+                <i class="fa-solid fa-chart-pie"></i>
+                Analytics
+            </li>
+
+            <li class="{{ 'active' if active == 'knowledge_base' else '' }}"
+                onclick="window.location.href='{{ url_for('knowledge_base') }}'">
+                <i class="fa-solid fa-book"></i>
+                Knowledge Base
+            </li>
+
+            <li class="{{ 'active' if active == 'history' else '' }}"
+                onclick="window.location.href='{{ url_for('history') }}'">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                History
+            </li>
+
+            <li onclick="window.location.href='{{ url_for('download_results') }}'">
+                <i class="fa-solid fa-file-lines"></i>
+                Reports (CSV)
+            </li>
+
+            <li onclick="window.location.href='{{ url_for('download_report') }}'">
+                <i class="fa-solid fa-file-pdf"></i>
+                Reports (PDF)
+            </li>
+
+        </ul>
+
+    </div>
+
+    <div class="sidebar-bottom">
+        <i class="fa-solid fa-gear"></i>
+        Settings
+    </div>
+
+</aside>

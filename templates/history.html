@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}CyberShield AI | History{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    {% set active = 'history' %}
+
+    {% include "_sidebar.html" %}
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <h1>Prediction History</h1>
+                <p>Every scanned system across every run, most recent first</p>
+            </div>
+            <div class="top-right">
+                <a href="{{ url_for('dashboard') }}" class="logout-btn" style="background:rgba(0,240,255,.1);border:1px solid rgba(0,240,255,.35);color:var(--cyan)">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Back to Dashboard
+                </a>
+            </div>
+        </div>
+
+        <section class="table-card">
+
+            <div class="table-header table-header-with-filters">
+                <h3>Scan Log</h3>
+                <div class="table-filters">
+                    <input type="text" id="historySearch" placeholder="Search system, source, prediction...">
+                    <select id="historyStatusFilter">
+                        <option value="">All Statuses</option>
+                        <option value="Safe">Safe</option>
+                        <option value="Threat">Threat</option>
+                        <option value="Needs Review">Needs Review</option>
+                    </select>
+                </div>
+            </div>
+
+            <table id="historyTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Source</th>
+                        <th>System</th>
+                        <th>Prediction</th>
+                        <th>Status</th>
+                        <th>Confidence</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if records %}
+                        {% for r in records %}
+                            <tr data-status="{{ r.status }}" data-search="{{ (r.system_name ~ ' ' ~ r.source ~ ' ' ~ r.prediction) | lower }}">
+                                <td>{{ r.date }}</td>
+                                <td>{{ r.source }}</td>
+                                <td>{{ r.system_name }}</td>
+                                <td>{{ r.prediction }}</td>
+                                <td>
+                                    <span class="status {{ 'danger' if r.status == 'Threat' else ('review' if r.status == 'Needs Review' else 'waiting') }}">
+                                        {{ r.status }}
+                                    </span>
+                                </td>
+                                <td>{{ "%.2f"|format(r.confidence) }}%</td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="empty">No prediction history available.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+    const searchInput = document.getElementById("historySearch");
+    const statusFilter = document.getElementById("historyStatusFilter");
+    const rows = document.querySelectorAll("#historyTable tbody tr[data-status]");
+
+    function applyFilters() {
+        const term = (searchInput.value || "").toLowerCase().trim();
+        const status = statusFilter.value;
+
+        rows.forEach(row => {
+            const matchesSearch = !term || row.dataset.search.includes(term);
+            const matchesStatus = !status || row.dataset.status === status;
+            row.style.display = (matchesSearch && matchesStatus) ? "" : "none";
+        });
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener("input", applyFilters);
+        statusFilter.addEventListener("change", applyFilters);
+    }
+</script>
+
+{% endblock %}
